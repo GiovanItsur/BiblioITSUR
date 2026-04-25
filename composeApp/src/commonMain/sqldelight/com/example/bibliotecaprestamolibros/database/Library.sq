@@ -1,0 +1,81 @@
+
+-- ==================================================================
+-- PRIMERA TABLA: Libros
+
+CREATE TABLE Book (
+    id_book INTEGER PRIMARY KEY AUTOINCREMENT,
+    codigo_barras TEXT NOT NULL UNIQUE,
+    titulo TEXT NOT NULL,
+    autor TEXT NOT NULL,
+    stock INTEGER NOT NULL DEFAULT 0
+);
+
+-- CRUD Libros
+insertBook:
+INSERT INTO Book (codigo_barras, titulo, autor, stock)
+VALUES (?, ?, ?, ?);
+
+getAllBooks:
+SELECT * FROM Book;
+
+getBookById:
+SELECT * FROM Book WHERE id_book = ?;
+
+updateBookStock:
+UPDATE Book SET stock = ? WHERE id_book = ?;
+
+deleteBook:
+DELETE FROM Book WHERE id_book = ?;
+
+-- ==================================================================
+-- SEGUNDA TABLA: Estudiantes - Usuarios
+CREATE TABLE Student (
+    id_student INTEGER PRIMARY KEY AUTOINCREMENT,
+    matricula TEXT NOT NULL UNIQUE,
+    nombre TEXT NOT NULL,
+    carrera TEXT NOT NULL
+);
+
+-- CRUD Estudiantes
+insertStudent:
+INSERT INTO Student (matricula, nombre, carrera)
+VALUES (?, ?, ?);
+
+getAllStudents:
+SELECT * FROM Student;
+
+deleteStudent:
+DELETE FROM Student WHERE id_student = ?;
+
+-- ==================================================================
+-- TERCERA TABLA: Prestamos
+CREATE TABLE Loan (
+    id_loan INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_student INTEGER NOT NULL,
+    id_book INTEGER NOT NULL,
+    fecha_prestamo TEXT NOT NULL,
+    fecha_devolucion TEXT,
+    estado TEXT NOT NULL, -- ACTIVO / DEVUELTO
+    FOREIGN KEY (id_student) REFERENCES Student(id_student) ON DELETE CASCADE,
+    FOREIGN KEY (id_book) REFERENCES Book(id_book) ON DELETE CASCADE
+);
+
+-- Operaciones de Préstamo
+insertLoan:
+INSERT INTO Loan (id_student, id_book, fecha_prestamo, estado) VALUES (?, ?, ?, ?);
+
+-- Descuento de stock al hacer prestamo
+decrementBookStock:
+UPDATE Book SET stock = stock - 1 WHERE id_book = ? AND stock > 0;
+
+-- Devolucion de stock por devoluccion de prestamo
+incrementBookStock:
+UPDATE Book SET stock = stock + 1 WHERE id_book = ?;
+
+-- Consultas de visualización
+getActiveLoansWithDetails:
+SELECT Loan.id_loan, Student.nombre, Student.matricula, Book.titulo, Loan.fecha_prestamo
+FROM Loan
+INNER JOIN Student ON Loan.id_student = Student.id_student
+INNER JOIN Book ON Loan.id_book = Book.id_book
+WHERE Loan.estado = 'ACTIVO';
