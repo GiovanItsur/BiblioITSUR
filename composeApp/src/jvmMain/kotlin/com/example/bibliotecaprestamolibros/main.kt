@@ -2,12 +2,14 @@ package com.example.bibliotecaprestamolibros
 
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import com.example.bibliotecaprestamolibros.database.DatabaseDriverFactory
 
 fun main() = application {
     Window(
         onCloseRequest = ::exitApplication,
-        title = "bibliotecaprestamolibros",
+        title = "Biblioteca Prestamo Libros",
     ) {
-        App()
+        // Aquí pasamos la instancia específica de Desktop
+        App(DatabaseDriverFactory())
     }
 }

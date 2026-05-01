@@ -1,7 +1,6 @@
-
 -- ==================================================================
 -- PRIMERA TABLA: Libros
-
+-- ==================================================================
 CREATE TABLE Book (
     id_book INTEGER PRIMARY KEY AUTOINCREMENT,
     codigo_barras TEXT NOT NULL UNIQUE,
@@ -28,41 +27,48 @@ deleteBook:
 DELETE FROM Book WHERE id_book = ?;
 
 -- ==================================================================
--- SEGUNDA TABLA: Estudiantes - Usuarios
-CREATE TABLE Student (
-    id_student INTEGER PRIMARY KEY AUTOINCREMENT,
-    matricula TEXT NOT NULL UNIQUE,
+-- SEGUNDA TABLA: Usuarios (Administradores y Alumnos)
+-- ==================================================================
+CREATE TABLE User (
+    id_user INTEGER PRIMARY KEY AUTOINCREMENT,
+    matricula TEXT NOT NULL UNIQUE, -- Servirá como su "Nombre de usuario"
     nombre TEXT NOT NULL,
-    carrera TEXT NOT NULL
+    password TEXT NOT NULL, -- Para el login simple
+    rol TEXT NOT NULL -- Aquí guardaremos 'ADMIN' o 'ALUMNO'
 );
 
--- CRUD Estudiantes
-insertStudent:
-INSERT INTO Student (matricula, nombre, carrera)
-VALUES (?, ?, ?);
+-- Consulta para validar el login:
+loginUser:
+SELECT * FROM User WHERE matricula = ? AND password = ?;
 
-getAllStudents:
-SELECT * FROM Student;
+-- CRUD Usuarios
+insertUser:
+INSERT INTO User (matricula, nombre, password, rol)
+VALUES (?, ?, ?, ?);
 
-deleteStudent:
-DELETE FROM Student WHERE id_student = ?;
+getAllUsers:
+SELECT * FROM User;
+
+deleteUser:
+DELETE FROM User WHERE id_user = ?;
 
 -- ==================================================================
 -- TERCERA TABLA: Prestamos
+-- ==================================================================
 CREATE TABLE Loan (
     id_loan INTEGER PRIMARY KEY AUTOINCREMENT,
-    id_student INTEGER NOT NULL,
+    id_user INTEGER NOT NULL, -- Cambiado de id_student a id_user
     id_book INTEGER NOT NULL,
     fecha_prestamo TEXT NOT NULL,
     fecha_devolucion TEXT,
     estado TEXT NOT NULL, -- ACTIVO / DEVUELTO
-    FOREIGN KEY (id_student) REFERENCES Student(id_student) ON DELETE CASCADE,
+    FOREIGN KEY (id_user) REFERENCES User(id_user) ON DELETE CASCADE,
     FOREIGN KEY (id_book) REFERENCES Book(id_book) ON DELETE CASCADE
 );
 
 -- Operaciones de Préstamo
 insertLoan:
-INSERT INTO Loan (id_student, id_book, fecha_prestamo, estado) VALUES (?, ?, ?, ?);
+INSERT INTO Loan (id_user, id_book, fecha_prestamo, estado) VALUES (?, ?, ?, ?);
 
 -- Descuento de stock al hacer prestamo
 decrementBookStock:
@@ -72,10 +78,10 @@ UPDATE Book SET stock = stock - 1 WHERE id_book = ? AND stock > 0;
 incrementBookStock:
 UPDATE Book SET stock = stock + 1 WHERE id_book = ?;
 
--- Consultas de visualización
+-- Consultas de visualización (Actualizados los JOINs)
 getActiveLoansWithDetails:
-SELECT Loan.id_loan, Student.nombre, Student.matricula, Book.titulo, Loan.fecha_prestamo
+SELECT Loan.id_loan, User.nombre, User.matricula, Book.titulo, Loan.fecha_prestamo
 FROM Loan
-INNER JOIN Student ON Loan.id_student = Student.id_student
+INNER JOIN User ON Loan.id_user = User.id_user
 INNER JOIN Book ON Loan.id_book = Book.id_book
 WHERE Loan.estado = 'ACTIVO';
